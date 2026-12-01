@@ -1,50 +1,38 @@
 #include <iostream>
-#include <cstdlib>
-#include <ctime>
-#include "Matrix.h"
+#include "Professor.h"
+#include "Course.h"
+#include "Student.h"
 
 int main() {
-    std::srand(static_cast<unsigned int>(std::time(nullptr)));
+    Professor p1("Ivanov");
+    Professor p2("Petrov");
 
-    // 1. Создать матрицу a (3, 4), заполнить, вывести
-    Matrix a(3, 4);
-    a.fillRandom();
-    std::cout << "Matrix a:\n";
-    a.print();
+    Course c1("C++ Programming", &p1);
+    Course c2("Algorithms", &p2);
 
-    // 2. Копирование через конструктор копирования
-    Matrix b = a;
+    c1.addTopic("Pointers");
+    c1.addTopic("Rule of Three");
+    c1.addTopic("Composition and Aggregation");
 
-    // 3. Изменить b и убедиться, что a не изменилась
-    b.set(0, 0, 999);
-    std::cout << "\nAfter b.set(0, 0, 999):\n";
-    std::cout << "Matrix a:\n";
-    a.print();
-    std::cout << "Matrix b:\n";
-    b.print();
+    c2.addTopic("Sorting");
+    c2.addTopic("Search Trees");
 
-    // 4. Создать c (2, 2), заполнить, присвоить a
-    Matrix c(2, 2);
-    c.fillRandom();
-    c = a;
+    Student s1("Artem");
+    s1.enroll(&c1);
+    s1.enroll(&c2);
+    s1.enroll(&c1); // дубликат не добавится
 
-    // 5. Вывести c (должна быть копия a)
-    std::cout << "\nMatrix c after c = a:\n";
-    c.print();
+    std::cout << "Professors and courses:\n";
+    std::cout << p1.getName() << " -> " << c1.getName()
+              << " (topics: " << c1.getTopics().size() << ")\n";
+    std::cout << p2.getName() << " -> " << c2.getName()
+              << " (topics: " << c2.getTopics().size() << ")\n";
 
-    // 6. Цепочка присваиваний
-    Matrix d, e;
-    d = e = a;
-    std::cout << "\nMatrix d:\n";
-    d.print();
-    std::cout << "Matrix e:\n";
-    e.print();
-
-    // 7. Самоприсваивание
-    a = a;
-    std::cout << "\nMatrix a after a = a:\n";
-    a.print();
-    std::cout << "(should be unchanged)\n";
+    std::cout << "\nStudent: " << s1.getName() << "\nEnrolled courses ("
+              << s1.getCourses().size() << "):\n";
+    for (const Course* c : s1.getCourses()) {
+        std::cout << "- " << c->getName() << "\n";
+    }
 
     return 0;
 }
